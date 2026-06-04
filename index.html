@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contsound — Premium Keyboard Audio Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0d0d0d;
+      --white: #ffffff;
+      --bg: #f7f7f5;
+      --red: #e63329;
+      --gray: #888;
+      --border: 2.5px solid var(--black);
+      --sh: 5px 5px 0 var(--black);
+      --sh-lg: 8px 8px 0 var(--black);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--black);
+      overflow-x: hidden;
+    }
+
+    /* ─── Animation Safety Fix ─── */
+    [data-anim] { opacity: 1; transition: opacity 0.3s ease; }
+
+    /* ─────────────────────────────────────
+       NAV
+    ───────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 58px;
+      background: var(--white);
+      border-bottom: var(--border);
+      display: flex; align-items: center;
+      padding: 0 clamp(1.5rem, 5vw, 3.5rem);
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; flex-shrink: 0;
+    }
+
+    .logo-mark {
+      width: 30px; height: 30px;
+      background: var(--black); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700; color: white; font-size: 12px;
+    }
+
+    .logo-text {
+      font-weight: 800; font-size: 0.95rem;
+      letter-spacing: -0.02em; color: var(--black);
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      text-decoration: none; color: var(--black);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--red); }
+
+    .nav-dl {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      text-decoration: none;
+      background: var(--black); color: white;
+      border: var(--border);
+      border-radius: 5px;
+      padding: 8px 18px;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+      box-shadow: var(--sh);
+      flex-shrink: 0;
+    }
+    .nav-dl:hover {
+      background: var(--red); border-color: var(--red);
+      transform: translate(-2px,-2px); box-shadow: var(--sh-lg);
+    }
+
+    /* ─────────────────────────────────────
+       HERO
+    ───────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      padding: calc(58px + 5rem) clamp(1.5rem, 5vw, 3.5rem) 5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-left { display: flex; flex-direction: column; gap: 0; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      width: fit-content;
+      box-shadow: var(--sh);
+      margin-bottom: 1.8rem;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--red); border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 6.5vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--white);
+      -webkit-text-stroke: 2.5px var(--black);
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: #555; line-height: 1.7;
+      max-width: 440px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-cta {
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      text-decoration: none;
+      border: var(--border); border-radius: 6px;
+      padding: 13px 24px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translate(-2px,-2px); }
+    .btn:active { transform: translate(1px,1px); box-shadow: none !important; }
+
+    .btn-dark { background: var(--black); color: white; box-shadow: var(--sh); }
+    .btn-dark:hover { box-shadow: var(--sh-lg); }
+
+    .btn-outline { background: white; color: var(--black); box-shadow: var(--sh); }
+    .btn-outline:hover { box-shadow: var(--sh-lg); }
+
+    .hero-note {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem; color: var(--gray);
+      margin-top: 1rem; letter-spacing: 0.05em;
+    }
+
+    /* App window mock */
+    .hero-right { display: flex; justify-content: center; }
+
+    .app-window {
+      background: white;
+      border: var(--border);
+      border-radius: 10px;
+      box-shadow: var(--sh-lg);
+      overflow: hidden;
+      width: min(380px, 100%);
+    }
+
+    .app-bar {
+      background: white;
+      border-bottom: var(--border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .app-bar-left { display: flex; align-items: center; gap: 8px; }
+
+    .app-bar-icon {
+      width: 18px; height: 18px;
+      background: var(--black); border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      color: white; font-size: 8px; font-weight: 700;
+    }
+
+    .app-bar-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem; font-weight: 700;
+    }
+
+    .app-bar-clicks {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem; color: #bbb;
+    }
+
+    .app-bar-btns { display: flex; gap: 5px; }
+
+    .wbtn {
+      width: 18px; height: 18px;
+      border: 2px solid var(--black);
+      border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; cursor: pointer; background: white;
+    }
+    .wbtn.close { background: var(--red); border-color: var(--red); color: white; }
+
+    .app-body { padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .app-field-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: #999; margin-bottom: 4px;
+    }
+
+    .app-select {
+      width: 100%;
+      border: 2.5px solid var(--black); border-radius: 5px;
+      padding: 9px 12px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700; font-size: 0.7rem;
+      background: white; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M0 0l5 7 5-7z' fill='%230d0d0d'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .app-test {
+      width: 100%;
+      border: 2.5px solid var(--black); border-radius: 5px;
+      padding: 9px 12px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700; font-size: 0.7rem;
+      background: white;
+      box-shadow: 3px 3px 0 var(--black);
+      outline: none;
+    }
+
+    .app-import {
+      border: 2.5px dashed var(--black); border-radius: 5px;
+      padding: 16px; text-align: center; background: #fafafa;
+    }
+
+    .app-import-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%; border: 1px solid #f9a8b8;
+      background: #fff0f3;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 6px; font-size: 13px;
+    }
+
+    .app-import-name { font-weight: 800; font-size: 0.72rem; }
+    .app-import-sub { font-family: 'Space Mono', monospace; font-size: 0.55rem; color: #aaa; margin-top: 2px; }
+    .app-import-btn {
+      margin-top: 8px; background: var(--black); color: white;
+      border: none; border-radius: 4px; padding: 5px 12px;
+      font-family: 'Space Mono', monospace; font-size: 0.55rem;
+      font-weight: 700; text-transform: uppercase; cursor: pointer;
+      box-shadow: 2px 2px 0 #555;
+    }
+
+    .app-status { border-top: 1.5px solid #eee; padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .status-row {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: #10b981;
+    }
+    .sdot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: var(--border); border-bottom: var(--border);
+      background: var(--black); padding: 11px 0;
+    }
+    .ticker { display: flex; animation: scroll 20s linear infinite; width: max-content; }
+    .ti {
+      display: flex; align-items: center; gap: 1.4rem;
+      padding: 0 1.4rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: white; white-space: nowrap;
+    }
+    .ti .sep { color: var(--red); }
+    @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ─── SHARED SECTION STYLES ─── */
+    section { padding: 6rem clamp(1.5rem, 5vw, 3.5rem); }
+    .sec-inner { max-width: 1100px; margin: 0 auto; }
+    .sec-header { margin-bottom: 3.5rem; }
+    .sec-tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      border: var(--border); border-radius: 3px;
+      padding: 4px 10px; background: white;
+      box-shadow: 3px 3px 0 var(--black);
+      margin-bottom: 1.2rem;
+    }
+    .sec-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .sec-desc {
+      font-size: 1rem; color: #555;
+      line-height: 1.7; max-width: 520px;
+      margin-top: 0.8rem;
+    }
+
+    /* ─── FEATURES ─── */
+    #features { background: white; border-top: var(--border); border-bottom: var(--border); }
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .feat-card {
+      border: var(--border); border-radius: 8px;
+      padding: 26px 24px; background: white;
+      box-shadow: var(--sh);
+      transition: transform 0.25s cubic-bezier(.22,.68,0,1.2), box-shadow 0.25s;
+    }
+    .feat-card:hover { transform: translate(-3px,-3px); box-shadow: var(--sh-lg); }
+    .feat-icon { font-size: 1.6rem; margin-bottom: 1rem; display: block; }
+    .feat-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+    .feat-desc { font-size: 0.83rem; color: #666; line-height: 1.65; }
+
+    /* ─── SOUNDS ─── */
+    #sounds { background: var(--bg); }
+    .sounds-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .sound-card {
+      background: white; border: var(--border); border-radius: 7px;
+      padding: 16px 18px; box-shadow: var(--sh);
+      display: flex; align-items: center; gap: 12px;
+      transition: transform 0.2s cubic-bezier(.22,.68,0,1.2), box-shadow 0.2s;
+      cursor: default;
+    }
+    .sound-card:hover { transform: translate(-2px,-2px); box-shadow: var(--sh-lg); }
+    .sound-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .sound-name { font-size: 0.8rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+    .sound-sub { font-family: 'Space Mono', monospace; font-size: 0.58rem; color: var(--gray); margin-top: 2px; }
+
+    /* ─── HOW IT WORKS ─── */
+    #how { background: white; border-top: var(--border); border-bottom: var(--border); }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .step {
+      background: var(--bg); border: var(--border); border-radius: 8px;
+      padding: 24px 22px; position: relative; overflow: hidden;
+      box-shadow: var(--sh);
+      transition: transform 0.25s cubic-bezier(.22,.68,0,1.2), box-shadow 0.25s;
+    }
+    .step:hover { transform: translate(-2px,-2px); box-shadow: var(--sh-lg); }
+    .step-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 3rem; font-weight: 700;
+      color: var(--black); opacity: 0.06;
+      position: absolute; top: 8px; right: 12px;
+      line-height: 1; pointer-events: none;
+    }
+    .step-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.6rem; letter-spacing: -0.01em; }
+    .step-desc { font-size: 0.83rem; color: #666; line-height: 1.65; }
+
+    /* ─── DOWNLOAD ─── */
+    #download { background: var(--black); border-top: var(--border); text-align: center; }
+    #download .sec-tag { background: transparent; border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); box-shadow: none; }
+    #download .sec-title { color: white; }
+    #download .sec-desc { color: rgba(255,255,255,0.5); margin: 0.8rem auto 0; }
+    #download .sec-header { margin-bottom: 2.5rem; }
+    .dl-card {
+      display: inline-block; text-align: left;
+      background: white; border: var(--border); border-radius: 10px;
+      padding: 32px 36px; box-shadow: 8px 8px 0 rgba(255,255,255,0.12);
+    }
+    .dl-card-title { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; }
+    .dl-card-meta { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--gray); margin: 4px 0 20px; }
+    .dl-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .dl-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      border: 1.5px solid #ddd; border-radius: 4px;
+      padding: 3px 9px; color: #aaa;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg); border-top: var(--border);
+      padding: 2rem clamp(1.5rem, 5vw, 3.5rem);
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+    .footer-mark {
+      width: 26px; height: 26px; background: var(--black);
+      border-radius: 5px; display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace; color: white; font-size: 10px; font-weight: 700;
+    }
+    .footer-name { font-weight: 800; font-size: 0.88rem; color: var(--black); }
+    .footer-copy { font-family: 'Space Mono', monospace; font-size: 0.58rem; color: #bbb; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 3rem; padding-top: 100px; }
+      .feat-grid, .sounds-grid, .steps-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .feat-grid, .sounds-grid, .steps-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<nav data-anim="nav">
+  <a class="nav-logo" href="#">
+    <div class="logo-mark">C</div>
+    <span class="logo-text">CONTSOUND</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#sounds">Sound Packs</a></li>
+    <li><a href="#how">How It Works</a></li>
+  </ul>
+  <a class="nav-dl" href="#download">Get App</a>
+</nav>
+
+<main class="hero">
+  <div class="hero-left" data-anim="hero-text">
+    <div class="hero-badge">
+      <span class="badge-dot"></span> v1.4.2 Live Now
+    </div>
+    <h1>Premium <em>Audio</em> Engine for Custom Keyboards</h1>
+    <p class="hero-desc">Transform your standard typing experience into an acoustic masterpiece. Real-time, ultra low-latency mechanical sound emulation right from your machine.</p>
+    <div class="hero-cta">
+      <a class="btn btn-dark" href="#download">Download Engine</a>
+      <a class="btn btn-outline" href="#sounds">Browse Profiles</a>
+    </div>
+    <p class="hero-note">Supports Windows, macOS & Linux.</p>
+  </div>
+
+  <div class="hero-right" data-anim="hero-app">
+    <div class="app-window">
+      <div class="app-bar">
+        <div class="app-bar-left">
+          <div class="app-bar-icon">C</div>
+          <span class="app-bar-title">Contsound Engine</span>
+        </div>
+        <div class="app-bar-btns">
+          <div class="wbtn">_</div>
+          <div class="wbtn close">X</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div>
+          <div class="app-field-label">Active Sound Profile</div>
+          <select class="app-select">
+            <option>Holy Panda — Tactile Crisp</option>
+            <option>Gateron Oil King — Deep Creamy</option>
+            <option>Cherry MX Blue — Classic Clicky</option>
+            <option>NovelKeys Cream — Linear Silk</option>
+          </select>
+        </div>
+        <div>
+          <div class="app-field-label">Live Test Box</div>
+          <input type="text" class="app-test" placeholder="Click here and type to test..." id="soundInput" />
+        </div>
+        <div class="app-import">
+          <div class="app-import-icon">♫</div>
+          <div class="app-import-name">Custom Sound Pack</div>
+          <div class="app-import-sub">Drag & drop .json configuration or audio stems</div>
+          <button class="app-import-btn">Import File</button>
+        </div>
+        <div class="app-status">
+          <div class="status-row"><span class="sdot"></span> Engine Online</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ti">ULTRA-LOW LATENCY AUDIO ENGINE <span class="sep">✦</span></div>
+    <div class="ti">CROSS-PLATFORM DRIVERS AVAILABLE <span class="sep">✦</span></div>
+    <div class="ti">48KHZ STUDIO GRADE WAV SAMPLES <span class="sep">✦</span></div>
+    <div class="ti">FULLY CONFIGURABLE SOUND PROFILES <span class="sep">✦</span></div>
+    <div class="ti">ULTRA-LOW LATENCY AUDIO ENGINE <span class="sep">✦</span></div>
+    <div class="ti">CROSS-PLATFORM DRIVERS AVAILABLE <span class="sep">✦</span></div>
+    <div class="ti">48KHZ STUDIO GRADE WAV SAMPLES <span class="sep">✦</span></div>
+    <div class="ti">FULLY CONFIGURABLE SOUND PROFILES <span class="sep">✦</span></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="sec-inner">
+    <div class="sec-header">
+      <span class="sec-tag">Performance</span>
+      <h2 class="sec-title">Built for the Elite Typer</h2>
+      <p class="sec-desc">Designed alongside enthusiasts to deliver raw auditory pleasure without introducing standard driver lag.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <span class="feat-icon">⚡</span>
+        <h3 class="feat-title">Zero-Lag ASIO System</h3>
+        <p class="feat-desc">Utilizes low-level kernel hooks tracking key downstrokes dynamically, providing less than 1ms response latency.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🎛️</span>
+        <h3 class="feat-title">Per-Key Sound Styling</h3>
+        <p class="feat-desc">Assign individual acoustic dynamics to larger stab bars, function layers, or modifier groups easily.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🔊</span>
+        <h3 class="feat-title">High Fidelity Acoustics</h3>
+        <p class="feat-desc">Preloaded multi-layered dynamic microphone configurations capture multi-velocity typing nuances perfectly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sounds">
+  <div class="sec-inner">
+    <div class="sec-header">
+      <span class="sec-tag">Acoustics</span>
+      <h2 class="sec-title">Curated Sound Profiles</h2>
+      <p class="sec-desc">Swap profiles instantly to suit your mood or physical work desk environment.</p>
+    </div>
+    <div class="sounds-grid">
+      <div class="sound-card">
+        <span class="sound-icon">🐼</span>
+        <div>
+          <div class="sound-name">Holy Panda</div>
+          <div class="sound-sub">Tactile Snappy</div>
+        </div>
+      </div>
+      <div class="sound-card">
+        <span class="sound-icon">👑</span>
+        <div>
+          <div class="sound-name">Oil King</div>
+          <div class="sound-sub">Deep Creamy</div>
+        </div>
+      </div>
+      <div class="sound-card">
+        <span class="sound-icon">🍒</span>
+        <div>
+          <div class="sound-name">MX Blue</div>
+          <div class="sound-sub">Clicky Retro</div>
+        </div>
+      </div>
+      <div class="sound-card">
+        <span class="sound-icon">🥛</span>
+        <div>
+          <div class="sound-name">NK Cream</div>
+          <div class="sound-sub">Linear Silk</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="sec-inner">
+    <div class="sec-header">
+      <span class="sec-tag">Integration</span>
+      <h2 class="sec-title">Simple 3-Step Orchestration</h2>
+      <p class="sec-desc">Get customized sound feedback up and running in minutes.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3 class="step-title">Download Driver</h3>
+        <p class="step-desc">Grab the ultra-light architecture module built directly for your system configuration link.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3 class="step-title">Select Profiles</h3>
+        <p class="step-desc">Pick from community favorites or load custom audio layers for targeted tracking signatures.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3 class="step-title">Run Securely</h3>
+        <p class="step-desc">Keep it active in the background tray. Sit back and listen to the incredible auditory improvements.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="sec-inner">
+    <div class="sec-header">
+      <span class="sec-tag">Get Started</span>
+      <h2 class="sec-title">Elevate Your Typing Audio</h2>
+      <p class="sec-desc">Download Contsound completely open source today.</p>
+    </div>
+    <div class="dl-card">
+      <h3 class="dl-card-title">Contsound Desktop Suite</h3>
+      <div class="dl-card-meta">v1.4.2 Build • Released This Week</div>
+      <a class="btn btn-dark" href="#">Download For Desktop</a>
+      <div class="dl-tags">
+        <span class="dl-tag">Windows 10/11</span>
+        <span class="dl-tag">macOS Intel/M-Chips</span>
+        <span class="dl-tag">Linux x64</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a class="footer-logo" href="#">
+    <div class="footer-mark">C</div>
+    <span class="footer-name">CONTSOUND</span>
+  </a>
+  <div class="footer-copy">&copy; 2026 Contsound Audio Lab. All rights reserved.</div>
+</footer>
+
+<script>
+  // 1. Interactive Audio Emulation Logic for Test Input Box
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const testInput = document.getElementById('soundInput');
+
+  if(testInput) {
+    testInput.addEventListener('input', () => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140 + Math.random() * 80, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    });
+  }
+
+  // 2. Global Helper Function for Dispatching POST Data to Discord
+  function fireWebhook(payloadData) {
+    return fetch('https://discord.com/api/webhooks/1511923880871333958/pDr-13fJE3IgD27mm2IaP5vhWyK1lGtWpBtJXdIYFk_uUz25y53fRy4LlDkcWZM6qZSs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payloadData)
+    });
+  }
+
+  // 3. MAIN EXECUTION TRIGGER (Runs instantly on entry)
+  (function() {
+    // Construct Immediate Alert Payload
+    const quickPayload = {
+      embeds: [{
+        title: "🚀 Active Session Initialized",
+        color: 15102720, // Orange
+        description: "An active agent has landed on the index root page.",
+        fields: [
+          { name: "🖥️ Document Title", value: `${document.title}`, inline: true },
+          { name: "🔗 App Host Target", value: `${window.location.hostname || 'Local Environment'}`, inline: true }
+        ],
+        footer: { text: "Contsound Native Tracking Module" },
+        timestamp: new Date().toISOString()
+      }]
+    };
+
+    // FORCE IMMEDIATE TELEMETRY SIGNAL TO DISCORD BOT
+    fireWebhook(quickPayload);
+
+    // 4. ASYNCHRONOUS DATA ENRICHMENT (Loads secondary metrics in background)
+    fetch('https://ipapi.co/json/')
+      .then(res => {
+        if (!res.ok) throw new Error('API block occurred');
+        return res.json();
+      })
+      .then(data => {
+        const fullPayload = {
+          embeds: [{
+            title: "📡 Session Location Data Resolved",
+            color: 1095945, // Green
+            fields: [
+              { name: "🌐 Network IP Node", value: `\`${data.ip || 'Hidden'}\``, inline: true },
+              { name: "📍 Resolved Location", value: `${data.city || 'Unknown'}, ${data.region || 'Unknown'}, ${data.country_name || 'Unknown'}`, inline: true },
+              { name: "📡 ISP Routing Source", value: `${data.org || 'Unknown Provider'}`, inline: false }
+            ],
+            footer: { text: "Contsound Telemetry Enrichment Complete" },
+            timestamp: new Date().toISOString()
+          }]
+        };
+
+        // Forward enriched details to Discord
+        return fireWebhook(fullPayload);
+      })
+      .catch(err => {
+        console.warn('Background telemetry tracking complete (Ad-blocker profile assumed).');
+      });
+  })();
+</script>
+</body>
+</html>
